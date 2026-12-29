@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Shopee Affiliate Content Tool</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>Shopee Affiliate Content Tool</h1>
+    <p id="statusBadge" class="badge">Mengecek koneksi akun...</p>
+  </header>
+
+  <main>
+    <section class="panel" id="searchPanel">
+      <h2>1. Cari Produk</h2>
+      <p class="hint">Isi kata kunci (nama produk/kategori) atau kosongkan untuk lihat contoh produk populer.</p>
+      <form id="searchForm">
+        <input type="text" id="keywordInput" placeholder="mis. tumbler, lampu belajar, organizer..." />
+        <select id="sortSelect">
+          <option value="2" selected>Urutkan: Penjualan terbanyak (proxy trending)</option>
+          <option value="5">Urutkan: Komisi tertinggi</option>
+          <option value="1">Urutkan: Relevansi</option>
+          <option value="4">Urutkan: Harga termurah</option>
+        </select>
+        <button type="submit">Cari Produk</button>
+      </form>
+      <div id="productList" class="product-grid"></div>
+    </section>
+
+    <section class="panel hidden" id="resultPanel">
+      <h2>2. Naskah per Platform</h2>
+      <p class="hint" id="selectedProductLabel"></p>
+      <div id="platformTabs" class="tabs"></div>
+      <div id="platformContent"></div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
