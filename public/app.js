@@ -147,5 +147,50 @@ document.getElementById('searchForm').addEventListener('submit', (e) => {
   searchProducts(keyword, sortType);
 });
 
+document.getElementById('linkForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const link = document.getElementById('linkInput').value.trim();
+  const status = document.getElementById('linkStatus');
+  if (!link) return;
+  status.textContent = 'Membaca link...';
+  try {
+    const res = await fetch('/api/resolve-link', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ link }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'gagal membaca link');
+    status.textContent = '';
+    renderLinkProductForm(data.product);
+  } catch (err) {
+    status.textContent = `Gagal: ${err.message}`;
+  }
+});
+
+function renderLinkProductForm(product) {
+  const grid = document.getElementById('productList');
+  const card = document.createElement('div');
+  card.className = 'product-card link-product-card';
+  card.innerHTML = `
+    <img src="${product.imageUrl}" alt="${escapeHtml(product.name)}" onerror="this.src='https://via.placeholder.com/300x200?text=Produk'"/>
+    <div class="info">
+      <p class="name">${escapeHtml(product.name)}</p>
+      <label class="hint">Nama toko (opsional)</label>
+      <input type="text" class="mini-input" id="linkShopName" placeholder="nama toko" />
+      <label class="hint">Harga (Rp)</label>
+      <input type="number" class="mini-input" id="linkPrice" placeholder="mis. 45000" />
+      <button type="button" id="useLinkProductBtn">Generate Naskah</button>
+    </div>
+  `;
+  grid.prepend(card);
+  document.getElementById('useLinkProductBtn').addEventListener('click', () => {
+    const price = Number(document.getElementById('linkPrice').value || 0);
+    const shopName = document.getElementById('linkShopName').value || null;
+    selectProduct({ ...product, price, shopName });
+  });
+  card.scrollIntoView({ behavior: 'smooth' });
+}
+
 checkStatus();
 searchProducts('', '2');

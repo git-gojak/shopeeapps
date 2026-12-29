@@ -30,6 +30,20 @@ router.get('/products', async (req, res) => {
   }
 });
 
+// Ambil data produk dari link affiliate Shopee yang ditempel manual — Fitur 1 (alternatif)
+router.post('/resolve-link', async (req, res) => {
+  try {
+    const { link } = req.body;
+    if (!link || !/^https?:\/\//i.test(link)) {
+      return res.status(400).json({ error: 'link Shopee yang valid wajib dikirim' });
+    }
+    const product = await shopee.resolveProductFromLink(link);
+    res.json({ product });
+  } catch (err) {
+    res.status(500).json({ error: `Gagal membaca link: ${err.message}` });
+  }
+});
+
 // Generate caption + script video untuk semua platform, dari satu produk — Fitur 2 & 3
 router.post('/generate', async (req, res) => {
   try {

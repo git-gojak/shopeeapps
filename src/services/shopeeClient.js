@@ -153,8 +153,59 @@ function mockShortLink({ originUrl, platform }) {
   return `${originUrl}${suffix}`;
 }
 
+// Ambil info produk langsung dari link affiliate Shopee yang kamu tempel
+// (misal https://s.shopee.co.id/xxxxx). Shopee tidak kasih harga/rating lewat
+// meta tag halaman publik, jadi yang bisa diambil otomatis cuma nama produk
+// dan gambar; harga & nama toko diisi manual oleh pengguna di form.
+async function resolveProductFromLink(link) {
+  const res = await fetch(link, {
+    redirect: 'follow',
+    headers: {
+      'User-Agent': 'Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Mobile Safari/537.36',
+    },
+  });
+  const finalUrl = res.url || link;
+  const html = await res.text();
+
+  const pick = (re) => {
+    const m = html.match(re);
+    return m ? decodeHtmlEntities(m[1].trim()) : null;
+  };
+
+  const title =
+    pick(/<meta\s+property=["']og:title["']\s+content=["']([^"']+)["']/i) ||
+    pick(/<title>([^<]+)<\/title>/i) ||
+    'Produk Shopee';
+  const image = pick(/<meta\s+property=["']og:image["']\s+content=["']([^"']+)["']/i);
+
+  return {
+    itemId: `link-${Buffer.from(finalUrl).toString('base64').slice(0, 10)}`,
+    shopId: null,
+    name: title,
+    imageUrl: image || 'https://picsum.photos/seed/shopee/300',
+    price: 0,
+    sales: null,
+    rating: null,
+    commissionRate: null,
+    commissionEstimate: null,
+    offerLink: finalUrl,
+    shopName: null,
+    fromLink: true,
+  };
+}
+
+function decodeHtmlEntities(str) {
+  return str
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>');
+}
+
 module.exports = {
   isConfigured,
   searchProducts,
   generateShortLink,
+  resolveProductFromLink,
 };
